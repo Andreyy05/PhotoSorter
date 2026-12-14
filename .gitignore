@@ -11,3 +11,4 @@ src-tauri/WixTools/
 .DS_Store
 Thumbs.db
 .vscode/
+src-tauri/gen/
