@@ -1,5 +1,6 @@
 pub mod config;
 pub mod metadata;
+pub mod classifier;
 pub mod date_resolver;
 pub mod scanner;
 
