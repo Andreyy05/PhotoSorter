@@ -2,7 +2,9 @@ pub mod config;
 pub mod metadata;
 pub mod classifier;
 pub mod date_resolver;
+pub mod renamer;
 pub mod scanner;
+pub mod undo;
 
 #[cfg(not(test))]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
