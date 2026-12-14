@@ -1,0 +1,31 @@
+[package]
+name = "photosorter"
+version = "0.1.0"
+description = "Local offline desktop app for sorting and renaming photos and videos"
+authors = ["PhotoSorter"]
+edition = "2021"
+
+[lib]
+name = "photosorter_lib"
+crate-type = ["staticlib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+walkdir = "2"
+rayon = "1.10"
+kamadak-exif = "0.5"
+imagesize = "0.13"
+blake3 = { version = "1.5", features = ["pure"] }
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1.11"
+csv = "1.3"
+
+[dev-dependencies]
+tempfile = "3"
