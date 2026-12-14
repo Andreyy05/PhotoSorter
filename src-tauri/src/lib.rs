@@ -1,5 +1,6 @@
 pub mod config;
 pub mod metadata;
+pub mod date_resolver;
 pub mod scanner;
 
 #[cfg(not(test))]
