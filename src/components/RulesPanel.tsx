@@ -54,69 +54,84 @@ export function RulesPanel({
   }
 
   return (
-    <section className="panel">
-      <div className="panel-header">
-        <h2>2. Naming Template &amp; Rules</h2>
-        <div className="header-actions">
-          <button type="button" className="btn-secondary" onClick={toggleJsonEditor}>
-            <FileCode size={14} /> {showJson ? "Hide Rules JSON" : "Edit Rules JSON"}
+    <div className="sidebar-section">
+      <div className="section-title">
+        <span>2. Naming Template &amp; Rules</span>
+        <div className="mini-actions">
+          <button
+            type="button"
+            className="btn-ghost"
+            title="Edit Rules JSON"
+            onClick={toggleJsonEditor}
+          >
+            <FileCode size={14} />
           </button>
-          <button type="button" className="btn-secondary" onClick={onLoadConfig}>
-            <FolderOpen size={14} /> Load Config
+          <button
+            type="button"
+            className="btn-ghost"
+            title="Load Config (TOML/JSON)"
+            onClick={onLoadConfig}
+          >
+            <FolderOpen size={14} />
           </button>
-          <button type="button" className="btn-secondary" onClick={onSaveConfig}>
-            <Save size={14} /> Save Config
+          <button
+            type="button"
+            className="btn-ghost"
+            title="Save Config"
+            onClick={onSaveConfig}
+          >
+            <Save size={14} />
           </button>
-          <button type="button" className="btn-secondary" onClick={onResetConfig}>
-            <RotateCcw size={14} /> Reset
+          <button
+            type="button"
+            className="btn-ghost"
+            title="Reset to Defaults"
+            onClick={onResetConfig}
+          >
+            <RotateCcw size={14} />
           </button>
         </div>
       </div>
 
-      <div className="template-row">
-        <div className="field flex-1">
-          <label>Naming Template</label>
-          <input
-            type="text"
-            value={config.naming_template}
-            onChange={(e) => onTemplateChange(e.target.value)}
-            placeholder="{date:%Y-%m-%d}_{time:%H-%M-%S}_{category}_{orig}"
-          />
-          <div className="token-chips">
-            {TOKENS.map((tok) => (
-              <button
-                key={tok}
-                type="button"
-                className="chip"
-                onClick={() => onTemplateChange(config.naming_template + "_" + tok)}
-              >
-                + {tok}
-              </button>
-            ))}
-          </div>
+      <div className="field">
+        <input
+          type="text"
+          value={config.naming_template}
+          onChange={(e) => onTemplateChange(e.target.value)}
+          placeholder="{date:%Y-%m-%d}_{time:%H-%M-%S}_{category}_{orig}"
+        />
+        <div className="token-chips">
+          {TOKENS.map((tok) => (
+            <button
+              key={tok}
+              type="button"
+              className="chip"
+              onClick={() => onTemplateChange(config.naming_template + "_" + tok)}
+            >
+              +{tok}
+            </button>
+          ))}
         </div>
+      </div>
 
-        <div className="preview-box">
-          <span className="muted">Live Preview</span>
-          <code>{liveSample}</code>
-        </div>
+      <div className="preview-box">
+        <span className="preview-label">Live Output Sample</span>
+        <code>{liveSample}</code>
       </div>
 
       {showJson && (
         <div className="json-editor">
           <textarea
-            rows={12}
+            rows={10}
             value={jsonDraft}
             onChange={(e) => setJsonDraft(e.target.value)}
           />
           {jsonError && <div className="error-text">{jsonError}</div>}
-          <div className="json-actions">
-            <button type="button" className="btn-primary" onClick={applyJsonDraft}>
-              Apply Rules JSON
-            </button>
-          </div>
+          <button type="button" className="btn-primary btn-full" onClick={applyJsonDraft}>
+            Apply Rules JSON
+          </button>
         </div>
       )}
-    </section>
+    </div>
   );
 }

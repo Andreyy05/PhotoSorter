@@ -1,4 +1,4 @@
-import { FolderOpen, Play, Square } from "lucide-react";
+import { FolderOpen, Play, ShieldCheck, Square, AlertTriangle } from "lucide-react";
 import type { ScanProgress, SortMode } from "../types/photosorter";
 
 interface FolderPanelProps {
@@ -40,102 +40,99 @@ export function FolderPanel({
       : 0;
 
   return (
-    <section className="panel">
-      <div className="panel-header">
-        <h2>1. Folders &amp; Mode</h2>
-        <span className="hint">100% offline • Originals untouched by default</span>
+    <div className="sidebar-section">
+      <div className="section-title">
+        <span>1. Folders &amp; Safety Mode</span>
       </div>
 
-      <div className="grid-two">
-        <div className="field">
-          <label>Source Folder</label>
-          <div className="input-row">
-            <input
-              type="text"
-              value={sourceDir}
-              onChange={(e) => onSourceChange(e.target.value)}
-              placeholder="C:\Users\...\MessyPhotos"
-            />
-            <button type="button" className="btn-secondary" onClick={onPickSource}>
-              <FolderOpen size={15} /> Browse
-            </button>
-          </div>
-        </div>
-
-        <div className="field">
-          <label>
-            Output Folder{" "}
-            {mode === "in_place" && <span className="muted">(not used in In-Place)</span>}
-          </label>
-          <div className="input-row">
-            <input
-              type="text"
-              value={outputDir}
-              disabled={mode === "in_place"}
-              onChange={(e) => onOutputChange(e.target.value)}
-              placeholder="C:\Users\...\SortedPhotos"
-            />
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={mode === "in_place"}
-              onClick={onPickOutput}
-            >
-              <FolderOpen size={15} /> Browse
-            </button>
-          </div>
+      <div className="field">
+        <label>Source Folder</label>
+        <div className="input-row">
+          <input
+            type="text"
+            value={sourceDir}
+            onChange={(e) => onSourceChange(e.target.value)}
+            placeholder="C:\Users\...\MessyPhotos"
+          />
+          <button
+            type="button"
+            className="btn-icon"
+            title="Browse source folder"
+            onClick={onPickSource}
+          >
+            <FolderOpen size={15} />
+          </button>
         </div>
       </div>
 
-      <div className="controls-row">
-        <div className="radio-group">
-          <label className="radio-pill">
-            <input
-              type="radio"
-              name="sort-mode"
-              checked={mode === "copy_to_output"}
-              onChange={() => onModeChange("copy_to_output")}
-            />
-            <span>Copy to output folder (Safe default)</span>
-          </label>
-          <label className="radio-pill warn-border">
-            <input
-              type="radio"
-              name="sort-mode"
-              checked={mode === "in_place"}
-              onChange={() => onModeChange("in_place")}
-            />
-            <span>In-place rename (Opt-in, writes JSON undo log)</span>
-          </label>
+      <div className="field">
+        <label>
+          Output Folder{" "}
+          {mode === "in_place" && <span className="muted">(unused in In-Place)</span>}
+        </label>
+        <div className="input-row">
+          <input
+            type="text"
+            value={outputDir}
+            disabled={mode === "in_place"}
+            onChange={(e) => onOutputChange(e.target.value)}
+            placeholder="C:\Users\...\SortedPhotos"
+          />
+          <button
+            type="button"
+            className="btn-icon"
+            title="Browse output folder"
+            disabled={mode === "in_place"}
+            onClick={onPickOutput}
+          >
+            <FolderOpen size={15} />
+          </button>
         </div>
+      </div>
 
-        {mode === "copy_to_output" && (
-          <label className="checkbox-inline">
-            <input
-              type="checkbox"
-              checked={sortIntoCategoryFolders}
-              onChange={(e) => onToggleCategoryFolders(e.target.checked)}
-            />
-            <span>Sort into category subfolders</span>
-          </label>
+      <div className="segmented">
+        <button
+          type="button"
+          className={mode === "copy_to_output" ? "seg-btn active-safe" : "seg-btn"}
+          onClick={() => onModeChange("copy_to_output")}
+        >
+          <ShieldCheck size={14} /> Safe Copy
+        </button>
+        <button
+          type="button"
+          className={mode === "in_place" ? "seg-btn active-warn" : "seg-btn"}
+          onClick={() => onModeChange("in_place")}
+        >
+          <AlertTriangle size={14} /> In-Place (Undo)
+        </button>
+      </div>
+
+      {mode === "copy_to_output" && (
+        <label className="switch-row">
+          <input
+            type="checkbox"
+            checked={sortIntoCategoryFolders}
+            onChange={(e) => onToggleCategoryFolders(e.target.checked)}
+          />
+          <span>Sort into category subfolders</span>
+        </label>
+      )}
+
+      <div className="scan-cta">
+        {!scanning ? (
+          <button
+            type="button"
+            className="btn-primary btn-full"
+            disabled={!sourceDir.trim() || (mode === "copy_to_output" && !outputDir.trim())}
+            onClick={onScan}
+          >
+            <Play size={15} /> Scan &amp; Dry-Run Preview
+          </button>
+        ) : (
+          <button type="button" className="btn-danger btn-full" onClick={onCancel}>
+            <Square size={15} /> Cancel Scan
+          </button>
         )}
-
-        <div className="scan-actions">
-          {!scanning ? (
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={!sourceDir.trim() || (mode === "copy_to_output" && !outputDir.trim())}
-              onClick={onScan}
-            >
-              <Play size={15} /> Scan &amp; Dry-Run Preview
-            </button>
-          ) : (
-            <button type="button" className="btn-danger" onClick={onCancel}>
-              <Square size={15} /> Cancel Scan
-            </button>
-          )}
-        </div>
       </div>
 
       {scanning && progress && (
@@ -144,10 +141,10 @@ export function FolderPanel({
             <div className="progress-fill" style={{ width: `${pct}%` }} />
           </div>
           <span className="progress-text">
-            Scanning {progress.processed} / {progress.total} groups ({pct}%)
+            {progress.processed} / {progress.total} ({pct}%)
           </span>
         </div>
       )}
-    </section>
+    </div>
   );
 }

@@ -1,5 +1,15 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Layers, Search } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Copy,
+  FileCheck2,
+  FolderSearch,
+  Layers,
+  Search,
+  Sparkles,
+} from "lucide-react";
 import type { FileCategory, PreviewPlan } from "../types/photosorter";
 
 interface PreviewTableProps {
@@ -42,38 +52,85 @@ export function PreviewTable({ plan }: PreviewTableProps) {
 
   if (!plan) {
     return (
-      <section className="panel empty-state">
-        <p>Select a source folder and click <strong>Scan &amp; Dry-Run Preview</strong>. Nothing is written until you click Apply.</p>
-      </section>
+      <div className="empty-hero">
+        <div className="empty-card">
+          <div className="empty-icon">
+            <Sparkles size={26} />
+          </div>
+          <h2>Ready for Dry-Run Preview</h2>
+          <p>
+            Pick a messy folder in the left sidebar and run a non-destructive scan.
+            Nothing is copied or renamed until you click <strong>Apply</strong>.
+          </p>
+          <div className="feature-grid">
+            <div className="feature-item">
+              <FolderSearch size={16} />
+              <div>
+                <strong>5,000+ Files</strong>
+                <span>Parallel scan with cancel</span>
+              </div>
+            </div>
+            <div className="feature-item">
+              <FileCheck2 size={16} />
+              <div>
+                <strong>RAW + JPG + XMP</strong>
+                <span>Pairs renamed together</span>
+              </div>
+            </div>
+            <div className="feature-item">
+              <Copy size={16} />
+              <div>
+                <strong>BLAKE3 Duplicates</strong>
+                <span>Inspect without auto-delete</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 
   return (
-    <section className="panel">
-      <div className="panel-header">
-        <div className="summary-pills">
-          <h2>3. Dry-Run Preview</h2>
-          <span className="pill">{plan.total_groups} groups ({plan.items.length} files)</span>
-          {plan.collision_count > 0 && (
-            <span className="pill pill-warn">{plan.collision_count} collisions resolved</span>
-          )}
-          {plan.low_confidence_count > 0 && (
-            <span className="pill pill-amber">{plan.low_confidence_count} low-confidence dates</span>
-          )}
-          {plan.duplicates.length > 0 && (
-            <span className="pill pill-info">{plan.duplicates.length} duplicate groups</span>
-          )}
+    <div className="workspace-content">
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <span className="kpi-label">Media Groups</span>
+          <strong className="kpi-value">{plan.total_groups}</strong>
+          <span className="kpi-sub">{plan.items.length} total files</span>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Collisions Resolved</span>
+          <strong className={plan.collision_count > 0 ? "kpi-value text-red" : "kpi-value"}>
+            {plan.collision_count}
+          </strong>
+          <span className="kpi-sub">Deterministic _001, _002</span>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Low-Confidence Dates</span>
+          <strong
+            className={plan.low_confidence_count > 0 ? "kpi-value text-amber" : "kpi-value"}
+          >
+            {plan.low_confidence_count}
+          </strong>
+          <span className="kpi-sub">Modified / Created fallback</span>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Duplicate Groups</span>
+          <strong className={plan.duplicates.length > 0 ? "kpi-value text-blue" : "kpi-value"}>
+            {plan.duplicates.length}
+          </strong>
+          <span className="kpi-sub">Verified via BLAKE3</span>
         </div>
       </div>
 
-      <div className="filters-row">
+      <div className="toolbar">
         <div className="search-box">
           <Search size={14} />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter by old or new filename..."
+            placeholder="Filter old or new filename..."
           />
         </div>
 
@@ -88,31 +145,30 @@ export function PreviewTable({ plan }: PreviewTableProps) {
           ))}
         </select>
 
-        <label className="checkbox-inline">
-          <input
-            type="checkbox"
-            checked={onlyLowConfidence}
-            onChange={(e) => setOnlyLowConfidence(e.target.checked)}
-          />
-          <span>Low-confidence only</span>
-        </label>
+        <button
+          type="button"
+          className={onlyLowConfidence ? "filter-pill active-amber" : "filter-pill"}
+          onClick={() => setOnlyLowConfidence(!onlyLowConfidence)}
+        >
+          <AlertTriangle size={13} /> Low-Confidence
+        </button>
 
-        <label className="checkbox-inline">
-          <input
-            type="checkbox"
-            checked={onlyCollisions}
-            onChange={(e) => setOnlyCollisions(e.target.checked)}
-          />
-          <span>Collisions only</span>
-        </label>
+        <button
+          type="button"
+          className={onlyCollisions ? "filter-pill active-red" : "filter-pill"}
+          onClick={() => setOnlyCollisions(!onlyCollisions)}
+        >
+          <Layers size={13} /> Collisions
+        </button>
       </div>
 
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Old Name</th>
-              <th>New Name</th>
+              <th>Original File</th>
+              <th></th>
+              <th>Target Name</th>
               <th>Date Source</th>
               <th>Category</th>
               <th>Status</th>
@@ -126,7 +182,10 @@ export function PreviewTable({ plan }: PreviewTableProps) {
               >
                 <td title={item.old_path}>
                   <code>{item.old_name}</code>
-                  {item.is_companion && <span className="tag-pair">sidecar/pair</span>}
+                  {item.is_companion && <span className="tag-pair">pair/xmp</span>}
+                </td>
+                <td className="arrow-cell">
+                  <ArrowRight size={13} />
                 </td>
                 <td title={item.new_path}>
                   <code className="new-name">{item.new_name}</code>
@@ -150,7 +209,7 @@ export function PreviewTable({ plan }: PreviewTableProps) {
                       <Layers size={12} /> {item.collision_suffix}
                     </span>
                   ) : (
-                    <span className="muted">OK</span>
+                    <span className="muted">Clean</span>
                   )}
                 </td>
               </tr>
@@ -163,6 +222,6 @@ export function PreviewTable({ plan }: PreviewTableProps) {
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 }
