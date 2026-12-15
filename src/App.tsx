@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
+import { Shield } from "lucide-react";
+import { BrandLogo } from "./components/BrandLogo";
 import { FolderPanel } from "./components/FolderPanel";
 import { RulesPanel } from "./components/RulesPanel";
 import { PreviewTable } from "./components/PreviewTable";
@@ -191,63 +193,69 @@ export default function App() {
   }
 
   return (
-    <div className="app-layout">
-      <header className="top-bar">
-        <div>
-          <h1>PhotoSorter</h1>
-          <span className="subtitle">Local Offline Media Organizer &amp; Safe Renamer</span>
+    <div className="studio-shell">
+      <aside className="studio-sidebar">
+        <div className="brand-header">
+          <BrandLogo size={36} />
+          <div className="brand-text">
+            <h1>PhotoSorter</h1>
+            <span className="badge-offline">
+              <Shield size={11} /> Offline • Zero Telemetry
+            </span>
+          </div>
         </div>
-        <span className="badge-offline">Offline • Zero Telemetry</span>
-      </header>
 
-      {errorBanner && <div className="banner banner-error">{errorBanner}</div>}
-      {statusBanner && <div className="banner banner-ok">{statusBanner}</div>}
-
-      <main className="main-stack">
-        <FolderPanel
-          sourceDir={sourceDir}
-          outputDir={outputDir}
-          mode={mode}
-          sortIntoCategoryFolders={sortIntoCategoryFolders}
-          scanning={scanning}
-          progress={progress}
-          onPickSource={() => pickFolder(setSourceDir)}
-          onPickOutput={() => pickFolder(setOutputDir)}
-          onSourceChange={setSourceDir}
-          onOutputChange={setOutputDir}
-          onModeChange={setMode}
-          onToggleCategoryFolders={setSortIntoCategoryFolders}
-          onScan={handleScan}
-          onCancel={handleCancel}
-        />
-
-        {config && (
-          <RulesPanel
-            config={config}
-            liveSample={liveSample}
-            onTemplateChange={(naming_template) =>
-              setConfig({ ...config, naming_template })
-            }
-            onConfigChange={setConfig}
-            onLoadConfig={handleLoadConfig}
-            onSaveConfig={handleSaveConfig}
-            onResetConfig={handleResetConfig}
+        <div className="sidebar-scroll">
+          <FolderPanel
+            sourceDir={sourceDir}
+            outputDir={outputDir}
+            mode={mode}
+            sortIntoCategoryFolders={sortIntoCategoryFolders}
+            scanning={scanning}
+            progress={progress}
+            onPickSource={() => pickFolder(setSourceDir)}
+            onPickOutput={() => pickFolder(setOutputDir)}
+            onSourceChange={setSourceDir}
+            onOutputChange={setOutputDir}
+            onModeChange={setMode}
+            onToggleCategoryFolders={setSortIntoCategoryFolders}
+            onScan={handleScan}
+            onCancel={handleCancel}
           />
-        )}
+
+          {config && (
+            <RulesPanel
+              config={config}
+              liveSample={liveSample}
+              onTemplateChange={(naming_template) =>
+                setConfig({ ...config, naming_template })
+              }
+              onConfigChange={setConfig}
+              onLoadConfig={handleLoadConfig}
+              onSaveConfig={handleSaveConfig}
+              onResetConfig={handleResetConfig}
+            />
+          )}
+        </div>
+      </aside>
+
+      <div className="studio-main">
+        {errorBanner && <div className="banner banner-error">{errorBanner}</div>}
+        {statusBanner && <div className="banner banner-ok">{statusBanner}</div>}
 
         <PreviewTable plan={plan} />
-      </main>
 
-      <ActionBar
-        plan={plan}
-        mode={mode}
-        applying={applying}
-        lastUndoLogPath={lastUndoLogPath}
-        onApply={handleApply}
-        onExportCsv={handleExportCsv}
-        onShowDuplicates={() => setShowDuplicates(true)}
-        onUndo={handleUndo}
-      />
+        <ActionBar
+          plan={plan}
+          mode={mode}
+          applying={applying}
+          lastUndoLogPath={lastUndoLogPath}
+          onApply={handleApply}
+          onExportCsv={handleExportCsv}
+          onShowDuplicates={() => setShowDuplicates(true)}
+          onUndo={handleUndo}
+        />
+      </div>
 
       {showDuplicates && plan && (
         <DuplicatesModal
